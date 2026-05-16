@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>محمد & علاء | حفل الزفاف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@200;300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════
+       VARIABLES & RESET
+    ═══════════════════════════════════════ */
+    :root {
+      --gold:        #c9a84c;
+      --gold-light:  #e8c97a;
+      --gold-dark:   #8a6a20;
+      --cream:       #f5efe6;
+      --black:       #0a0804;
+      --black-soft:  #120f08;
+      --white:       #ffffff;
+      --text-muted:  rgba(201,168,76,0.55);
+      --transition:  cubic-bezier(0.77,0,0.175,1);
+
+      /* ═══ EDIT WEDDING DETAILS HERE ═══ */
+      --groom:       "محمد";
+      --bride:       "علاء";
+      --date-ar:     "السبت، ١٥ نوفمبر ٢٠٢٥";
+      --date-en:     "2025-11-15T19:00:00";
+      --venue-name:  "قاعة الفردوس";
+      --venue-addr:  "المنصورة، الدقهلية";
+      --whatsapp:    "201000000000";
+      --maps-embed:  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d110327.41788699218!2d31.26789475!3d31.03661035!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14f79bec5b1a374d%3A0x4cd46c1e9be16e9c!2z2KfZhNmF2YbYµZirhihodpFr2YY!5e0!3m2!1sar!2seg!4v1700000000000";
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'Tajawal', sans-serif;
+      overflow-x: hidden;
+      cursor: default;
+    }
+    img { max-width:100%; display:block; }
+    a  { color:inherit; text-decoration:none; }
+
+    /* ═══════════════════════════════════════
+       SCROLLBAR
+    ═══════════════════════════════════════ */
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius:2px; }
+
+    /* ═══════════════════════════════════════
+       LOADING SCREEN
+    ═══════════════════════════════════════ */
+    #loader {
+      position: fixed; inset:0; z-index:9999;
+      background: var(--black);
+      display: flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap: 24px;
+      transition: opacity .8s var(--transition), visibility .8s;
+    }
+    #loader.hidden { opacity:0; visibility:hidden; }
+
+    .loader-ring {
+      width:80px; height:80px;
+      border:1px solid var(--gold-dark);
+      border-top-color: var(--gold);
+      border-radius:50%;
+      animation: spin 1.4s linear infinite;
+    }
+    .loader-monogram {
+      font-family:'Playfair Display', serif;
+      font-size:2.2rem;
+      color: var(--gold);
+      letter-spacing:.1em;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    .loader-text {
+      font-family:'Tajawal', sans-serif;
+      font-size:.78rem;
+      letter-spacing:.25em;
+      color: var(--text-muted);
+      font-weight:200;
+    }
+    @keyframes spin  { to { transform:rotate(360deg); } }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+    /* ═══════════════════════════════════════
+       FLOATING HEARTS CANVAS
+    ═══════════════════════════════════════ */
+    #hearts-canvas {
+      position:fixed; inset:0; pointer-events:none;
+      z-index:0; opacity:.35;
+    }
+
+    /* ═══════════════════════════════════════
+       ENVELOPE / INTRO SCREEN
+    ═══════════════════════════════════════ */
+    #envelope-screen {
+      position: fixed; inset:0; z-index:800;
+      display: flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      background: radial-gradient(ellipse at 50% 30%, #1a1205 0%, var(--black) 70%);
+      transition: opacity 1.2s var(--transition), visibility 1.2s;
+    }
+    #envelope-screen.gone { opacity:0; visibility:hidden; pointer-events:none; }
+
+    .env-dust {
+      position:absolute; inset:0; overflow:hidden;
+      background:
+        radial-gradient(1px 1px at 20% 30%, rgba(201,168,76,.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 20%, rgba(201,168,76,.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 70%, rgba(201,168,76,.5) 0%, transparent 100%);
+    }
+    .env-seal {
+      width:130px; height:130px;
+      border:1px solid var(--gold-dark);
+      border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:28px;
+      position:relative;
+      animation: float 3s ease-in-out infinite;
+    }
+    .env-seal::before {
+      content:'';
+      position:absolute; inset:-10px;
+      border:1px solid rgba(201,168,76,.2);
+      border-radius:50%;
+      animation: float 3s ease-in-out infinite reverse;
+    }
+    .env-seal-inner {
+      font-family:'Playfair Display', serif;
+      font-size:2.4rem;
+      color: var(--gold);
+      font-style:italic;
+      letter-spacing:.05em;
+    }
+    .env-title {
+      font-family:'Tajawal', sans-serif;
+      font-weight:300;
+      font-size:.75rem;
+      letter-spacing:.35em;
+      color: var(--text-muted);
+      text-transform:uppercase;
+      margin-bottom:12px;
+    }
+    .env-subtitle {
+      font-family:'Scheherazade New', serif;
+      font-size:1.5rem;
+      color: var(--gold-light);
+      margin-bottom:46px;
+      text-align:center;
+      line-height:1.6;
+      padding:0 20px;
+    }
+
+    #open-btn {
+      position:relative; overflow:hidden;
+      padding:15px 50px;
+      border:1px solid var(--gold);
+      background:transparent;
+      color: var(--gold);
+      font-family:'Tajawal', sans-serif;
+      font-size:.9rem;
+      letter-spacing:.25em;
+      cursor:pointer;
+      transition: color .4s, background .4s;
+    }
+    #open-btn::before {
+      content:'';
+      position:absolute; inset:0;
+      background: var(--gold);
+      transform:scaleX(0); transform-origin:right;
+      transition: transform .4s var(--transition);
+    }
+    #open-btn:hover::before { transform:scaleX(1); transform-origin:left; }
+    #open-btn:hover { color: var(--black); }
+    #open-btn span { position:relative; z-index:1; }
+    .env-tap { font-size:.65rem; letter-spacing:.3em; color:var(--text-muted); margin-top:18px; animation: pulse 2s ease-in-out infinite; }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+    /* ═══════════════════════════════════════
+       NAV
+    ═══════════════════════════════════════ */
+    nav {
+      position:fixed; top:0; left:0; right:0;
+      z-index:500;
+      padding:18px 40px;
+      display:flex; align-items:center; justify-content:space-between;
+      background:linear-gradient(to bottom, rgba(10,8,4,.9) 0%, transparent 100%);
+      backdrop-filter:blur(6px);
+      opacity:0; transition:opacity .8s .3s;
+    }
+    nav.visible { opacity:1; }
+    .nav-logo {
+      font-family:'Playfair Display', serif;
+      font-style:italic;
+      color:var(--gold); font-size:1.3rem; letter-spacing:.08em;
+    }
+    .nav-links { display:flex; gap:32px; list-style:none; }
+    .nav-links a {
+      font-size:.72rem; letter-spacing:.22em;
+      color:var(--text-muted);
+      transition:color .3s;
+    }
+    .nav-links a:hover { color:var(--gold); }
+    #mute-btn {
+      background:none; border:1px solid var(--gold-dark);
+      color:var(--gold); padding:6px 12px; cursor:pointer;
+      font-size:.75rem; letter-spacing:.1em;
+      transition:background .3s, color .3s;
+    }
+    #mute-btn:hover { background:var(--gold); color:var(--black); }
+    @media(max-width:640px){
+      nav { padding:14px 20px; }
+      .nav-links { display:none; }
+    }
+
+    /* ═══════════════════════════════════════
+       MAIN CONTENT
+    ═══════════════════════════════════════ */
+    #main { opacity:0; transition:opacity 1s .5s; }
+    #main.visible { opacity:1; }
+
+    /* ═══════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════ */
+    #home {
+      min-height:100vh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center;
+      position:relative; overflow:hidden;
+      padding:120px 24px 80px;
+    }
+    .hero-bg {
+      position:absolute; inset:0; z-index:0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(201,168,76,.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 20% 80%, rgba(201,168,76,.04) 0%, transparent 60%),
+        linear-gradient(180deg, #0a0804 0%, #120f08 50%, #0a0804 100%);
+    }
+    .hero-ornament {
+      width:260px; height:1px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin:0 auto 10px;
+      opacity:0; animation: fadeIn 1s 1.2s forwards;
+    }
+    .hero-tagline {
+      font-family:'Tajawal', sans-serif;
+      font-size:.72rem; letter-spacing:.4em;
+      color:var(--text-muted); font-weight:200;
+      margin-bottom:28px;
+      opacity:0; animation: slideUp .8s 1.4s forwards;
+    }
+    .hero-names {
+      font-family:'Scheherazade New', serif;
+      font-size:clamp(3.5rem,10vw,7rem);
+      font-weight:400;
+      color:var(--gold);
+      line-height:1;
+      letter-spacing:.02em;
+      opacity:0; animation: slideUp 1s 1.6s forwards;
+      text-shadow: 0 0 60px rgba(201,168,76,.3);
+    }
+    .hero-amp {
+      font-family:'Playfair Display', serif;
+      font-style:italic;
+      font-size:clamp(2rem,5vw,3.5rem);
+      color:rgba(201,168,76,.5);
+      display:block; margin:.2em 0;
+    }
+    .hero-date {
+      font-family:'Tajawal', sans-serif;
+      font-size:.88rem; letter-spacing:.3em;
+      color:var(--gold-light); font-weight:300;
+      margin-top:28px;
+      opacity:0; animation:slideUp .8s 2s forwards;
+    }
+    .hero-scroll {
+      position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+      display:flex; flex-direction:column; align-items:center; gap:8px;
+      font-size:.6rem; letter-spacing:.3em; color:var(--text-muted);
+      animation:fadeIn 1s 2.5s both;
+    }
+    .hero-scroll-line {
+      width:1px; height:50px;
+      background:linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100%{opacity:.2; transform:scaleY(1)}
+      50%{opacity:1; transform:scaleY(.7)}
+    }
+
+    /* ═══════════════════════════════════════
+       SECTION BASE
+    ═══════════════════════════════════════ */
+    section {
+      position:relative; z-index:1;
+      padding:100px 24px;
+    }
+    .sec-label {
+      font-size:.65rem; letter-spacing:.45em;
+      color:var(--text-muted); font-weight:200;
+      text-transform:uppercase; margin-bottom:12px;
+      display:block;
+    }
+    .sec-title {
+      font-family:'Scheherazade New', serif;
+      font-size:clamp(2rem,5vw,3rem);
+      color:var(--gold); margin-bottom:20px;
+    }
+    .gold-line {
+      width:60px; height:1px;
+      background:var(--gold); margin:0 auto 40px;
+    }
+
+    /* ═══════════════════════════════════════
+       REVEAL ANIMATIONS
+    ═══════════════════════════════════════ */
+    .reveal {
+      opacity:0; transform:translateY(40px);
+      transition:opacity .9s var(--transition), transform .9s var(--transition);
+    }
+    .reveal.in-view { opacity:1; transform:translateY(0); }
+    .reveal-delay-1 { transition-delay:.1s; }
+    .reveal-delay-2 { transition-delay:.2s; }
+    .reveal-delay-3 { transition-delay:.35s; }
+    .reveal-delay-4 { transition-delay:.5s; }
+
+    /* ═══════════════════════════════════════
+       COUNTDOWN
+    ═══════════════════════════════════════ */
+    #countdown {
+      background:linear-gradient(135deg, #120f08 0%, #1a1508 100%);
+      border-top:1px solid rgba(201,168,76,.1);
+      border-bottom:1px solid rgba(201,168,76,.1);
+      text-align:center;
+    }
+    .countdown-grid {
+      display:flex; gap:clamp(20px,4vw,50px);
+      justify-content:center; align-items:center;
+      flex-wrap:wrap; margin-top:44px;
+    }
+    .count-item {
+      display:flex; flex-direction:column; align-items:center; gap:8px;
+    }
+    .count-num {
+      font-family:'Cormorant Garamond', serif;
+      font-size:clamp(3rem,9vw,5.5rem);
+      font-weight:300; color:var(--gold);
+      line-height:1;
+      min-width:80px; text-align:center;
+    }
+    .count-label {
+      font-size:.65rem; letter-spacing:.35em;
+      color:var(--text-muted); font-weight:200;
+    }
+    .count-sep {
+      font-family:'Playfair Display', serif;
+      font-size:2rem; color:var(--gold-dark);
+      margin-bottom:20px;
+    }
+
+    /* ═══════════════════════════════════════
+       COUPLE PHOTO
+    ═══════════════════════════════════════ */
+    #couple {
+      text-align:center;
+      background:linear-gradient(180deg, var(--black) 0%, #120f08 50%, var(--black) 100%);
+    }
+    .photo-wrapper {
+      position:relative; display:inline-block; margin:0 auto;
+    }
+    .photo-frame {
+      width:clamp(240px,55vw,380px);
+      aspect-ratio:3/4;
+      object-fit:cover;
+      border:1px solid var(--gold-dark);
+      filter:grayscale(20%) sepia(10%);
+      position:relative; z-index:1;
+    }
+    .photo-placeholder {
+      width:clamp(240px,55vw,380px);
+      aspect-ratio:3/4;
+      background:linear-gradient(135deg,#1a1508,#0d0b06);
+      border:1px solid var(--gold-dark);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:16px; position:relative; z-index:1;
+    }
+    .photo-placeholder-icon { font-size:3rem; opacity:.3; }
+    .photo-placeholder-text {
+      font-size:.7rem; letter-spacing:.3em;
+      color:var(--text-muted);
+    }
+    .photo-corner {
+      position:absolute; width:30px; height:30px;
+      border-color:var(--gold); border-style:solid;
+      z-index:2;
+    }
+    .photo-corner.tl { top:-8px;left:-8px; border-width:1px 0 0 1px; }
+    .photo-corner.tr { top:-8px;right:-8px; border-width:1px 1px 0 0; }
+    .photo-corner.bl { bottom:-8px;left:-8px; border-width:0 0 1px 1px; }
+    .photo-corner.br { bottom:-8px;right:-8px; border-width:0 1px 1px 0; }
+    .photo-glow {
+      position:absolute; inset:-20px;
+      background:radial-gradient(ellipse at center, rgba(201,168,76,.12) 0%, transparent 70%);
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+    @keyframes glowPulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+    .photo-names {
+      font-family:'Scheherazade New', serif;
+      font-size:clamp(1.8rem,5vw,2.8rem);
+      color:var(--gold); margin-top:40px;
+      line-height:1.3;
+    }
+    .photo-names .amp {
+      font-family:'Playfair Display', serif;
+      font-style:italic; font-size:.65em;
+      color:var(--gold-dark); display:inline-block; margin:0 .3em;
+    }
+
+    /* ═══════════════════════════════════════
+       DETAILS / LOCATION
+    ═══════════════════════════════════════ */
+    #details { text-align:center; }
+    .details-card {
+      max-width:540px; margin:0 auto;
+      border:1px solid rgba(201,168,76,.2);
+      padding:48px 40px;
+      background:linear-gradient(135deg, rgba(26,21,8,.8) 0%, rgba(18,15,8,.8) 100%);
+      position:relative;
+    }
+    .details-card::before, .details-card::after {
+      content:''; position:absolute;
+      width:50px; height:50px; border-color:var(--gold); border-style:solid;
+    }
+    .details-card::before { top:-1px;right:-1px; border-width:1px 1px 0 0; }
+    .details-card::after  { bottom:-1px;left:-1px; border-width:0 0 1px 1px; }
+    .details-row {
+      display:flex; gap:16px; align-items:flex-start;
+      text-align:right; margin-bottom:28px;
+    }
+    .details-icon { font-size:1.2rem; color:var(--gold); margin-top:2px; flex-shrink:0; }
+    .details-info-label {
+      font-size:.65rem; letter-spacing:.3em;
+      color:var(--text-muted); display:block; margin-bottom:4px;
+    }
+    .details-info-value {
+      font-family:'Scheherazade New', serif;
+      font-size:1.2rem; color:var(--cream); line-height:1.4;
+    }
+    .divider-gold {
+      width:100%; height:1px;
+      background:linear-gradient(90deg,transparent,rgba(201,168,76,.3),transparent);
+      margin:24px 0;
+    }
+
+    /* MAP */
+    .map-container {
+      max-width:600px; margin:50px auto 0;
+      border:1px solid rgba(201,168,76,.2);
+      overflow:hidden;
+    }
+    .map-container iframe { width:100%; height:320px; filter:grayscale(60%) sepia(20%); border:0; }
+
+    /* RSVP / Directions */
+    .btn-gold {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:14px 40px; margin-top:36px;
+      border:1px solid var(--gold); background:transparent;
+      color:var(--gold); font-family:'Tajawal',sans-serif;
+      font-size:.85rem; letter-spacing:.2em;
+      cursor:pointer; text-decoration:none;
+      transition:background .4s, color .4s;
+      position:relative; overflow:hidden;
+    }
+    .btn-gold::before {
+      content:''; position:absolute; inset:0;
+      background:var(--gold); transform:scaleX(0); transform-origin:right;
+      transition:transform .4s var(--transition);
+    }
+    .btn-gold:hover::before { transform:scaleX(1); transform-origin:left; }
+    .btn-gold span { position:relative; z-index:1; }
+    .btn-gold:hover { color:var(--black); }
+
+    /* ═══════════════════════════════════════
+       FAQ / ACCORDION
+    ═══════════════════════════════════════ */
+    #faq { background:var(--black-soft); }
+    .faq-wrap { max-width:620px; margin:0 auto; }
+    .faq-item {
+      border-bottom:1px solid rgba(201,168,76,.12);
+    }
+    .faq-q {
+      width:100%; text-align:right;
+      background:none; border:none; cursor:pointer;
+      padding:22px 0;
+      font-family:'Tajawal',sans-serif;
+      font-size:1rem; color:var(--cream);
+      display:flex; justify-content:space-between; align-items:center;
+      gap:16px;
+    }
+    .faq-q .icon { color:var(--gold); font-size:1.2rem; transition:transform .4s; flex-shrink:0; }
+    .faq-q.open .icon { transform:rotate(45deg); }
+    .faq-a {
+      overflow:hidden; max-height:0;
+      transition:max-height .4s var(--transition);
+      font-size:.9rem; color:rgba(245,239,230,.6);
+      line-height:1.8; padding:0 0 0;
+    }
+    .faq-a.open { max-height:200px; padding-bottom:20px; }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════ */
+    footer {
+      text-align:center; padding:60px 24px;
+      border-top:1px solid rgba(201,168,76,.1);
+    }
+    .footer-monogram {
+      font-family:'Playfair Display',serif;
+      font-style:italic; font-size:3rem;
+      color:var(--gold); display:block; margin-bottom:16px;
+    }
+    .footer-text {
+      font-size:.7rem; letter-spacing:.3em;
+      color:var(--text-muted); font-weight:200;
+    }
+
+    /* ═══════════════════════════════════════
+       MUSIC NOTE / TOAST
+    ═══════════════════════════════════════ */
+    #music-toast {
+      position:fixed; bottom:24px; right:24px; z-index:600;
+      background:rgba(18,15,8,.95); border:1px solid rgba(201,168,76,.3);
+      padding:12px 20px; font-size:.75rem; letter-spacing:.15em;
+      color:var(--gold); opacity:0; pointer-events:none;
+      transition:opacity .5s; backdrop-filter:blur(8px);
+    }
+    #music-toast.show { opacity:1; }
+
+    /* ═══════════════════════════════════════
+       KEYFRAMES
+    ═══════════════════════════════════════ */
+    @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ═══════════════════════════════════════
+       TYPEWRITER
+    ═══════════════════════════════════════ */
+    .typewriter { border-right:1px solid var(--gold); }
+    .typewriter.done { border-right:none; }
+  </style>
+</head>
+<body>
+
+<!-- ══ AUDIO ══ -->
+<audio id="bgMusic" loop preload="none">
+  <source src="https://serv100.albumaty.com/2025/Albumaty.Com_tww_lyt_hsyny.mp3" type="audio/mpeg" />
+</audio>
+
+<!-- ══ HEARTS CANVAS ══ -->
+<canvas id="hearts-canvas"></canvas>
+
+<!-- ══ LOADER ══ -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-monogram">م & ع</div>
+  <div class="loader-text">جاري التحميل</div>
+</div>
+
+<!-- ══ MUSIC TOAST ══ -->
+<div id="music-toast">🎵 تشغيل الموسيقى</div>
+
+<!-- ══ ENVELOPE SCREEN ══ -->
+<div id="envelope-screen">
+  <div class="env-dust"></div>
+  <div class="env-seal">
+    <div class="env-seal-inner">م & ع</div>
+  </div>
+  <p class="env-title">دعوة زفاف</p>
+  <p class="env-subtitle">لقد تلقّيتَ دعوةً خاصة<br>لمشاركتنا فرحة عمرنا</p>
+  <button id="open-btn"><span>✦ افتح الدعوة ✦</span></button>
+  <p class="env-tap">— اضغط للفتح —</p>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <div class="nav-logo">م & ع</div>
+  <ul class="nav-links">
+    <li><a href="#home">الرئيسية</a></li>
+    <li><a href="#countdown">العداد</a></li>
+    <li><a href="#couple">العروسين</a></li>
+    <li><a href="#details">التفاصيل</a></li>
+  </ul>
+  <button id="mute-btn" onclick="toggleMusic()">🎵 صوت</button>
+</nav>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div id="main">
+
+  <!-- HERO -->
+  <section id="home">
+    <div class="hero-bg"></div>
+    <div style="position:relative;z-index:1;text-align:center;">
+      <div class="hero-ornament"></div>
+      <p class="hero-tagline">بسم الله الرحمن الرحيم</p>
+      <h1 class="hero-names">
+        محمد
+        <span class="hero-amp">&amp;</span>
+        علاء
+      </h1>
+      <p class="hero-date" id="hero-date-text">السبت، ١٥ نوفمبر ٢٠٢٥</p>
+      <div class="hero-ornament" style="margin-top:24px;animation-delay:2.2s;"></div>
+    </div>
+    <div class="hero-scroll">
+      <span>تمرير</span>
+      <div class="hero-scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section id="countdown">
+    <div style="text-align:center;">
+      <span class="sec-label reveal">العد التنازلي</span>
+      <h2 class="sec-title reveal reveal-delay-1">نعدّ الأيام بشوق</h2>
+      <div class="gold-line reveal reveal-delay-2"></div>
+    </div>
+    <div class="countdown-grid reveal reveal-delay-3">
+      <div class="count-item">
+        <div class="count-num" id="cd-days">00</div>
+        <div class="count-label">يوم</div>
+      </div>
+      <div class="count-sep">◆</div>
+      <div class="count-item">
+        <div class="count-num" id="cd-hours">00</div>
+        <div class="count-label">ساعة</div>
+      </div>
+      <div class="count-sep">◆</div>
+      <div class="count-item">
+        <div class="count-num" id="cd-mins">00</div>
+        <div class="count-label">دقيقة</div>
+      </div>
+      <div class="count-sep">◆</div>
+      <div class="count-item">
+        <div class="count-num" id="cd-secs">00</div>
+        <div class="count-label">ثانية</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COUPLE PHOTO -->
+  <section id="couple">
+    <div style="text-align:center;">
+      <span class="sec-label reveal">العروسان</span>
+      <h2 class="sec-title reveal reveal-delay-1">قصة حبٍّ أبدية</h2>
+      <div class="gold-line reveal reveal-delay-2"></div>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:20px;" class="reveal reveal-delay-3">
+      <div class="photo-wrapper">
+        <div class="photo-glow"></div>
+        <!--
+          لتغيير صورة العروسين:
+          احذف <div class="photo-placeholder"> وكل محتوياته
+          وضع بدلاً منها: <img class="photo-frame" src="YOUR_IMAGE.jpg" alt="محمد وعلاء" />
+        -->
+        <div class="photo-placeholder">
+          <div class="photo-placeholder-icon">💑</div>
+          <div class="photo-placeholder-text">صورة العروسين</div>
+          <div style="font-size:.6rem;letter-spacing:.2em;color:rgba(201,168,76,.3);margin-top:8px;">أضف صورتكم هنا</div>
+        </div>
+        <div class="photo-corner tl"></div>
+        <div class="photo-corner tr"></div>
+        <div class="photo-corner bl"></div>
+        <div class="photo-corner br"></div>
+      </div>
+    </div>
+    <div class="photo-names reveal reveal-delay-4" style="text-align:center;margin-top:36px;">
+      محمد <span class="amp">&amp;</span> علاء
+    </div>
+    <p class="reveal reveal-delay-4" style="text-align:center;font-size:.75rem;letter-spacing:.3em;color:var(--text-muted);margin-top:12px;">
+      إلى الأبد وما بعده
+    </p>
+  </section>
+
+  <!-- DETAILS -->
+  <section id="details">
+    <div style="text-align:center;">
+      <span class="sec-label reveal">تفاصيل الحفل</span>
+      <h2 class="sec-title reveal reveal-delay-1">موعدنا معكم</h2>
+      <div class="gold-line reveal reveal-delay-2"></div>
+    </div>
+
+    <div class="details-card reveal reveal-delay-3">
+      <div class="details-row">
+        <div class="details-icon">📅</div>
+        <div>
+          <span class="details-info-label">التاريخ</span>
+          <!--  ═══ غيّر التاريخ هنا ═══ -->
+          <div class="details-info-value">السبت، ١٥ نوفمبر ٢٠٢٥</div>
+        </div>
+      </div>
+      <div class="divider-gold"></div>
+      <div class="details-row">
+        <div class="details-icon">🕖</div>
+        <div>
+          <span class="details-info-label">الموعد</span>
+          <!--  ═══ غيّر الوقت هنا ═══ -->
+          <div class="details-info-value">السابعة مساءً</div>
+        </div>
+      </div>
+      <div class="divider-gold"></div>
+      <div class="details-row">
+        <div class="details-icon">🏛️</div>
+        <div>
+          <span class="details-info-label">المكان</span>
+          <!--  ═══ غيّر المكان هنا ═══ -->
+          <div class="details-info-value">قاعة الفردوس</div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-top:4px;letter-spacing:.1em;">المنصورة، الدقهلية</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="map-container reveal reveal-delay-4">
+      <!--
+        لتغيير الخريطة:
+        1. افتح maps.google.com
+        2. ابحث عن المكان
+        3. اضغط Share > Embed a map
+        4. انسخ الـ src من الـ iframe وضعه هنا
+      -->
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d110327.41788699218!2d31.26789475!3d31.03661035!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14f79bec5b1a374d%3A0x4cd46c1e9be16e9c!2z2KfZhNmF2YbYµZirhihodpFr2YY!5e0!3m2!1sar!2seg!4v1700000000000"
+        allowfullscreen loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="موقع حفل الزفاف">
+      </iframe>
+    </div>
+
+    <!-- RSVP WhatsApp -->
+    <div style="text-align:center;">
+      <!--
+        لتغيير رقم الواتساب:
+        غيّر الرقم في href بعد wa.me/
+        الرقم يبدأ بكود الدولة بدون +
+        مثال: مصر 201001234567
+      -->
+      <a
+        href="https://wa.me/201000000000?text=بسم الله الرحمن الرحيم، أؤكد حضوري حفل زفاف محمد وعلاء بإذن الله 🤍"
+        target="_blank"
+        class="btn-gold reveal reveal-delay-4"
+      >
+        <span>💬 تأكيد الحضور عبر واتساب</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div style="text-align:center;">
+      <span class="sec-label reveal">أسئلة شائعة</span>
+      <h2 class="sec-title reveal reveal-delay-1">معلومات مفيدة</h2>
+      <div class="gold-line reveal reveal-delay-2"></div>
+    </div>
+    <div class="faq-wrap">
+      <div class="faq-item reveal reveal-delay-3">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          هل يوجد موقف سيارات؟
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a">نعم، يتوفر موقف سيارات مجاني لجميع الضيوف أمام القاعة. يُرجى إخبار المسؤول أنك من ضيوف حفل محمد وعلاء.</div>
+      </div>
+      <div class="faq-item reveal reveal-delay-3">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          هل الأطفال مرحّب بهم؟
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a">بالطبع! نرحّب بأطفالكم الكرام. يُرجى الإشارة إلى ذلك عند تأكيد الحضور لترتيب الجلوس المناسب.</div>
+      </div>
+      <div class="faq-item reveal reveal-delay-3">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ما هو كود اللباس المناسب؟
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a">اللباس الرسمي أو شبه الرسمي. نتمنى أن تشاركونا بهجة هذه الليلة الاستثنائية.</div>
+      </div>
+      <div class="faq-item reveal reveal-delay-3">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          هل يمكن التصوير خلال الحفل؟
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-a">يسعدنا توثيق ذكرياتكم! يُرجى احترام توجيهات المصوّر خلال الجلسات الرسمية.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-monogram">م & ع</span>
+    <p class="footer-text">صُنع بالحب • ١٥ نوفمبر ٢٠٢٥</p>
+  </footer>
+
+</div><!-- /main -->
+
+<script>
+/* ════════════════════════════════════════════
+   CONFIGURATION  — غيّر التاريخ هنا فقط
+   ════════════════════════════════════════════ */
+const WEDDING_DATE = new Date("2025-11-15T19:00:00"); // ← غيّر هذا التاريخ
+
+/* ════════════════════════════════════════════
+   LOADER
+   ════════════════════════════════════════════ */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("loader").classList.add("hidden");
+  }, 1800);
+});
+
+/* ════════════════════════════════════════════
+   HEARTS CANVAS
+   ════════════════════════════════════════════ */
+(function initHearts() {
+  const canvas = document.getElementById("hearts-canvas");
+  const ctx    = canvas.getContext("2d");
+  let hearts   = [];
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function heartPath(cx, cy, size) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + size * .3);
+    ctx.bezierCurveTo(cx, cy, cx - size, cy, cx - size, cy - size * .4);
+    ctx.bezierCurveTo(cx - size, cy - size * .9, cx, cy - size * .9, cx, cy - size * .5);
+    ctx.bezierCurveTo(cx, cy - size * .9, cx + size, cy - size * .9, cx + size, cy - size * .4);
+    ctx.bezierCurveTo(cx + size, cy, cx, cy, cx, cy + size * .3);
+    ctx.closePath();
+  }
+
+  function spawn() {
+    hearts.push({
+      x: Math.random() * canvas.width,
+      y: canvas.height + 30,
+      size: 4 + Math.random() * 14,
+      speed: .3 + Math.random() * .7,
+      alpha: .05 + Math.random() * .25,
+      drift: (Math.random() - .5) * .4,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpeed: .02 + Math.random() * .02,
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (Math.random() < .025) spawn();
+
+    hearts = hearts.filter(h => h.y > -50);
+    hearts.forEach(h => {
+      h.y      -= h.speed;
+      h.wobble += h.wobbleSpeed;
+      h.x      += Math.sin(h.wobble) * h.drift;
+
+      ctx.save();
+      ctx.globalAlpha = h.alpha;
+      ctx.fillStyle   = "#c9a84c";
+      heartPath(h.x, h.y, h.size);
+      ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ════════════════════════════════════════════
+   ENVELOPE OPEN
+   ════════════════════════════════════════════ */
+document.getElementById("open-btn").addEventListener("click", openInvitation);
+
+function openInvitation() {
+  document.getElementById("envelope-screen").classList.add("gone");
+  document.getElementById("main").classList.add("visible");
+  document.getElementById("nav").classList.add("visible");
+  tryPlayMusic();
+}
+
+/* ════════════════════════════════════════════
+   MUSIC
+   ════════════════════════════════════════════ */
+const audio   = document.getElementById("bgMusic");
+let   playing = false;
+
+function tryPlayMusic() {
+  audio.volume = .35;
+  audio.play().then(() => {
+    playing = true;
+    showToast("🎵 الموسيقى تعزف");
+  }).catch(() => {});
+}
+
+function toggleMusic() {
+  if (playing) {
+    audio.pause(); playing = false;
+    document.getElementById("mute-btn").textContent = "🔇 صامت";
+  } else {
+    audio.play(); playing = true;
+    document.getElementById("mute-btn").textContent = "🎵 صوت";
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById("music-toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+/* ════════════════════════════════════════════
+   COUNTDOWN
+   ════════════════════════════════════════════ */
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function updateCountdown() {
+  const diff = WEDDING_DATE - Date.now();
+  if (diff <= 0) {
+    document.getElementById("cd-days").textContent  = "00";
+    document.getElementById("cd-hours").textContent = "00";
+    document.getElementById("cd-mins").textContent  = "00";
+    document.getElementById("cd-secs").textContent  = "00";
+    return;
+  }
+  const d  = Math.floor(diff / 86400000);
+  const h  = Math.floor((diff % 86400000) / 3600000);
+  const m  = Math.floor((diff % 3600000)  / 60000);
+  const s  = Math.floor((diff % 60000)    / 1000);
+  document.getElementById("cd-days").textContent  = pad(d);
+  document.getElementById("cd-hours").textContent = pad(h);
+  document.getElementById("cd-mins").textContent  = pad(m);
+  document.getElementById("cd-secs").textContent  = pad(s);
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* ════════════════════════════════════════════
+   SCROLL REVEAL
+   ════════════════════════════════════════════ */
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add("in-view");
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: .12 });
+
+document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+/* ════════════════════════════════════════════
+   FAQ ACCORDION
+   ════════════════════════════════════════════ */
+function toggleFaq(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = answer.classList.contains("open");
+  // close all
+  document.querySelectorAll(".faq-a").forEach(a => a.classList.remove("open"));
+  document.querySelectorAll(".faq-q").forEach(b => b.classList.remove("open"));
+  if (!isOpen) {
+    answer.classList.add("open");
+    btn.classList.add("open");
+  }
+}
+
+/* ════════════════════════════════════════════
+   PARALLAX
+   ════════════════════════════════════════════ */
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  const bg = document.querySelector(".hero-bg");
+  if (bg) bg.style.transform = `translateY(${y * .3}px)`;
+});
+
+/* ════════════════════════════════════════════
+   SMOOTH SCROLL for nav links
+   ════════════════════════════════════════════ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener("click", e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute("href"));
+    if (target) target.scrollIntoView({ behavior:"smooth" });
+  });
+});
+</script>
+</body>
+</html>
